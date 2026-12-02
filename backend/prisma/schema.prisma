@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  GESTOR
+  CONSULTA
+}
+
+enum ContractStatus {
+  VIGENTE
+  ENCERRADO
+  SUSPENSO
+  RESCINDIDO
+}
+
+model Sector {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  users     User[]
+  contracts Contract[]
+  createdAt DateTime   @default(now())
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(CONSULTA)
+  sectorId     String?
+  sector       Sector?  @relation(fields: [sectorId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Contract {
+  id              String         @id @default(cuid())
+  number          String         @unique
+  processNumber   String
+  object          String
+  supplier        String
+  startDate       DateTime?
+  endDate         DateTime?
+  alertMonths     Int            @default(3)
+  value           Decimal?       @db.Decimal(14, 2)
+  status          ContractStatus @default(VIGENTE)
+  sectorId        String
+  sector          Sector         @relation(fields: [sectorId], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
