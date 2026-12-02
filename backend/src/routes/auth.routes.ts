@@ -17,7 +17,7 @@ authRouter.post("/login", async (req, res, next) => {
     const token = jwt.sign(
       { id: user.id, role: user.role, sectorId: user.sectorId },
       process.env.JWT_SECRET || "dev-secret",
-      { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+      { expiresIn: (process.env.JWT_EXPIRES_IN || "8h") as any }
     );
     return res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, sector: user.sector?.name ?? null, sectorId: user.sectorId } });
   } catch (e) { next(e); }
